@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Replay: product brief</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fa;--panel:#fff;--ink:#16202c;--soft:#556273;--line:#d3dae3;--dev:#1d5fd1;--ok:#0b7a5e;--mix:#9a5b00;--ai:#b02a6b;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10161e;--panel:#18212c;--ink:#e6ebf2;--soft:#a0adbd;--line:#2d3a49;--dev:#7fb0ff;--ok:#5fd0ae;--mix:#f0b45a;--ai:#f58dbc;--bad:#ff9a90}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:40px 24px 80px}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:32px;padding:36px 0;border-top:1px solid var(--line)}
+.row>h2{font-size:1rem;margin:4px 0 0;color:var(--soft);font-weight:600}
+.row>div{max-width:780px}h1{font-size:clamp(2.8rem,8vw,4.8rem);line-height:1;letter-spacing:-.03em;margin:0 0 20px}
+.lead{font-size:1.35rem;line-height:1.45;max-width:34em;margin:0 0 16px}.meta,.note{color:var(--soft);font-size:.92rem}
+h3{font-size:1.15rem;margin:28px 0 6px}h3:first-child{margin-top:0}p{margin:0 0 14px}ul,ol{margin:0 0 14px;padding-left:1.3em}li{margin:5px 0}a{color:var(--dev)}
+code,.hash{font-family:ui-monospace,monospace;font-size:.88em}
+.gate{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px;margin:20px 0}
+fieldset{border:0;padding:0;margin:0 0 18px}legend,label.t{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cat{display:flex;gap:10px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px;padding:10px 12px;cursor:pointer}
+.cat:has(input:checked){outline:2px solid var(--c)}.cat input{margin-top:6px;accent-color:var(--c)}.cat b{display:block;color:var(--c);line-height:1.35}.cat span span{font-size:.9rem;line-height:1.4;display:block}
+input[type=text],select{width:100%;font:inherit;padding:10px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);margin-bottom:18px}
+:focus-visible{outline:3px solid var(--dev);outline-offset:2px}
+.out{border-top:1px solid var(--line);padding-top:16px;min-height:5.6em}.out b{color:var(--s)}.out p{margin:4px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:440px;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}blockquote{margin:0 0 18px;font-size:1.3rem;line-height:1.4;border-left:5px solid var(--dev);padding-left:18px}
+@media(max-width:720px){.row{grid-template-columns:minmax(0,1fr);gap:10px;padding:28px 0}.cats,.two{grid-template-columns:1fr}.two{gap:8px}main{padding:28px 18px 56px}}
+</style></head><body><main>
+<header style="padding-bottom:36px"><h1>Replay</h1>
+<p class="lead">An installable tool that shows how a BMAD project went from idea to code, and who really made each decision.</p>
+<p class="meta">Product brief, final. 21 December 2026. Version one is for BMAD projects built with Claude Code.</p></header>
+
+<section class="row"><h2>Why it exists</h2><div>
+<p>Finished code does not show the thinking behind it. Someone looking at a project cannot tell which thought led to which code, where the code drifted from the plan, or whether the developer asked for something or the AI chose it.</p>
+<p>The project also has a personal purpose: the author is building it to learn how BMAD works.</p></div></section>
+
+<section class="row"><h2>Recording a change</h2><div>
+<p>Every commit has to be explained. The developer picks who decided, writes a sentence, and links the change to the plan. Try it:</p>
+<form class="gate" onsubmit="return false"><fieldset><legend>Who decided?</legend><div class="cats">
+<label class="cat" style="--c:var(--dev)"><input type="radio" name="c" value="Developer asked"><span><b>Developer asked</b><span>The developer explicitly requested it.</span></span></label>
+<label class="cat" style="--c:var(--ok)"><input type="radio" name="c" value="AI suggested, developer approved"><span><b>AI suggested, developer approved</b><span>Accepted as the AI offered it.</span></span></label>
+<label class="cat" style="--c:var(--mix)"><input type="radio" name="c" value="AI suggested, developer reshaped"><span><b>AI suggested, developer reshaped</b><span>The developer changed or combined it.</span></span></label>
+<label class="cat" style="--c:var(--ai)"><input type="radio" name="c" value="AI chose"><span><b>AI chose</b><span>Nobody asked. The developer explained it before the commit.</span></span></label></div></fieldset>
+<label class="t" for="why">Why was it made?</label><input type="text" id="why" placeholder="One sentence" autocomplete="off">
+<label class="t" for="plan">Which planned item is it for?</label><select id="plan"><option value="">Choose one</option><option value="1">An example BMAD ticket</option><option value="0">No planned item</option></select>
+<div class="out" id="out" role="status"></div></form>
+<p class="note">This is an illustration of the rules, not the product's design.</p>
+<p>Replay shows the related prompt to help. Commits that pass get a stamp, so a commit made after recording started that has no stamp skipped the check.</p>
+<h3>Deterministic by design</h3><p>The same inputs always give the same result. Replay does not use an AI model or agent to record, judge or explain anything.</p></div></section>
+
+<section class="row"><h2>Viewing a project</h2><div><p>The viewer opens the replay in a browser and explores it alone.</p><div class="two"><div><h3 style="margin-top:0">Trace</h3><p>Go from any line of code back to the decision behind it.</p></div><div><h3 style="margin-top:0">Detective</h3><p>See where the code drifted from the plan. Replay flags:</p><ul><li>changes marked "No planned item"</li><li>planned items with no code</li><li>planned items edited after their code was written</li></ul></div></div></div></section>
+
+<section class="row"><h2>What it needs</h2><div><div class="scroll"><table><thead><tr><th>Needed</th><th>To record</th><th>To view</th></tr></thead><tbody><tr><td>Code and git history</td><td>Yes</td><td>Yes</td></tr><tr><td>Decision log</td><td>Yes</td><td>Yes</td></tr><tr><td>Agent chats</td><td>Yes</td><td>No, the log holds approved excerpts</td></tr></tbody></table></div>
+<p style="margin-top:16px">If any of the three is missing, the project cannot be recorded. The manual says so up front.</p>
+<h3>Chats stay under the developer's control</h3><p>Replay stores chat history only if the developer approves. Before saving starts, it warns them once to check whether their chats are due to disappear soon. Declining means the project cannot be recorded. Each excerpt also needs approval before it enters the log.</p></div></section>
+
+<section class="row"><h2>Who it serves</h2><div><p><b>Developers who build with AI agents</b> and want others to understand their project. They install Replay and record as they work.</p><p><b>Viewers with a technical background.</b> They can read code, but may not know BMAD or the project. They pick a recorded project and explore it without the developer beside them.</p></div></section>
+
+<section class="row"><h2>What success looks like</h2><div><blockquote>"I understood what you built, how you built it and why you built it."</blockquote><p>A viewer can say that after exploring a replay alone. Also:</p><ul><li>Every change in a stamped commit has a recorded decision, and every unstamped commit made after recording started is identified.</li><li>Replay works on a separate BMAD project. Replay's own development is not recorded.</li><li>A viewer sees no personal information that the developer did not approve.</li></ul></div></section>
+
+<section class="row"><h2>What makes it different</h2><div><p>Tracing a line back to a prompt is not new. Replay's edge is the combination: every change is explained by a person, each decision shows who really made it, and a newcomer can understand the whole project from one guided view.</p><div class="scroll"><table><thead><tr><th>Tool</th><th>Already does</th><th>Not found in its documentation</th></tr></thead><tbody>
+<tr><td><a href="https://docs.entire.com/learn/investigate-why-code-exists.md">Entire</a></td><td>Goes from a line to the commit, prompt and session behind it</td><td>A developer-confirmed decision for every change</td></tr>
+<tr><td><a href="https://github.com/git-ai-project/git-ai">Git AI</a></td><td>Links AI-written lines to the agent, model and prompts</td><td>A developer-confirmed decision for every change</td></tr>
+<tr><td><a href="https://github.com/notactuallytreyanastasio/deciduous">deciduous</a></td><td>Keeps a graph of decisions, imports Claude Code chats, and can block commits without recent logging</td><td>A check that each change is explained</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/claude-replay">claude-replay</a></td><td>Turns agent chats into a shareable browser replay</td><td>Links from the chat to the project's code and commits</td></tr></tbody></table></div><p class="note" style="margin-top:12px">Checked on 20 December 2026 from each tool's own documentation.</p></div></section>
+
+<section class="row"><h2>Version one</h2><div><div class="two"><div><h3>Included</h3><ul><li>Installation, a requirements check and a manual</li><li>Decision logging, and blocking unexplained commits</li><li>Stamps on commits that pass</li><li>A browser view with Trace, Detective and short explanations</li><li>Approval before chats are stored or excerpts enter the log</li><li>BMAD projects, whose tickets supply the planned items</li><li>Claude Code chats</li><li>Earlier code, marked "before recording started"</li></ul></div><div><h3>Not included</h3><ul><li>Projects that do not use BMAD</li><li>Chats from other AI coding agents</li><li>A hosted website or user accounts</li><li>Replaying a project that does not meet all three requirements</li></ul><h3>Later</h3><p>Chats from other AI coding agents. Support for projects that do not use BMAD could follow.</p></div></div></div></section>
+
+<section class="row"><h2>Still open</h2><div><p>Both are for the architect, before the first epic. Neither blocks the next step.</p><ul><li>Should Replay build its own recorder or reuse an existing open-source one?</li><li>What does the stamp contain, where is it stored, and how does the developer explain a commit that has none?</li></ul></div></section>
+</main><script>
+const o=document.getElementById('out'),w=document.getElementById('why'),p=document.getElementById('plan');
+function u(){const c=document.querySelector('[name=c]:checked'),m=[];if(!c)m.push('who decided');if(!w.value.trim())m.push('why it was made');if(!p.value)m.push('a planned item, or "No planned item"');
+o.style.setProperty('--s',m.length?'var(--bad)':'var(--ok)');o.replaceChildren();const a=(t,b)=>{const e=document.createElement('p');if(b){const x=document.createElement('b');x.textContent=t;e.append(x)}else e.textContent=t;o.append(e)};
+if(m.length){a('Commit blocked',1);a('Still needed: '+m.join('; ')+'.')}else{a('Commit stamped',1);a('Recorded as: '+c.value+'.');a(p.value==='0'?'Detective will flag this as drift, because it was not in the plan.':'Linked to the plan, so Detective has nothing to flag yet.')}}
+document.querySelector('form').addEventListener('input',u);u();
+</script></body></html>
