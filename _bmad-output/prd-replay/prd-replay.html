@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay PRD overview</title>
+<meta name="claude:search" content="A one-page overview of the final product requirements for Replay, a deterministic tool that records why each code change was made in a BMAD project and replays the journey from idea to code in a browser. It shows where the planning stands, what changed from the brief, the success measures, the rules, the six epics and the open decisions. Styled like a sports federation report with a sky-blue band and an orange marker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--sky:#4fb3e8;--skyband:light-dark(#4fb3e8,#123a5a);--on:light-dark(#10223a,#e8f1f8);--or:#ff7a1a;--mut:light-dark(#4a5d75,#9fb3c8);--line:light-dark(#d6e2ec,#22405e);--card:light-dark(#f2f8fc,#102540)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--skyband);color:var(--on)}
+.lede{font-size:18px;max-width:62ch}
+.do{display:inline-block;background:var(--or);color:#10223a;font-weight:600;padding:10px 16px;border-radius:6px;margin-top:6px}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 0}
+nav a:hover,nav a:focus-visible{color:var(--or)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+code{overflow-wrap:anywhere;font-size:.92em}
+a{color:inherit}
+/* road */
+.road{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;counter-reset:s}
+.road li{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06));border-radius:8px;padding:14px 12px;position:relative}
+.road li b{display:block;font-family:Outfit,Inter,sans-serif;font-size:18px;line-height:1.15}
+.road li span{display:block;font-size:14px}
+.road li small{display:block;font-size:13px;margin-top:6px;opacity:.85}
+.road .done{background:var(--ink);color:var(--bg)}
+.road .next{outline:3px solid var(--or);outline-offset:-3px;background:light-dark(#fff,#0b1726)}
+.road .next small{color:var(--or);opacity:1;font-weight:600}
+@media(max-width:860px){.road{grid-template-columns:minmax(0,1fr)}.road li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px}.road li small{grid-column:2;margin:0}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.card{background:var(--card);border-radius:8px;padding:18px 20px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:n}
+.steps li{counter-increment:n;padding:10px 0 10px 44px;position:relative;border-top:1px solid var(--line)}
+.steps li::before{content:counter(n);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:var(--sky);color:#10223a;font-weight:600;display:grid;place-items:center;font-size:14px}
+.flag{color:var(--or);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.b{font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card)}
+.pill.p{background:light-dark(#dcefff,#183a5a)}.pill.g{background:light-dark(#bfe3f7,#1f4d75)}.pill.e{background:var(--or);color:#10223a}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.rules li{background:var(--card);border-radius:8px;padding:14px 18px}
+.rules b{font-family:Outfit,Inter,sans-serif;font-size:18px;display:block}
+.epics{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.epics>li{background:var(--card);border-radius:8px;padding:18px 20px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 18px}
+.epics .id{font-family:Outfit,Inter,sans-serif;font-size:32px;line-height:1;color:var(--sky)}
+.epics .first{outline:3px solid var(--or);outline-offset:-3px}
+.epics .first .id{color:var(--or)}
+.epics p{margin:.2em 0}
+.meta{font-size:14px;color:var(--mut)}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+details ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 18px}
+.flow span{background:var(--card);border-radius:6px;padding:8px 12px;font-weight:600;font-size:15px}
+.flow i{font-style:normal;color:var(--mut)}
+ul.tight{padding-left:20px;margin:0}
+ul.tight li{margin:4px 0}
+.chg{border-left:4px solid var(--or);padding:4px 0 4px 16px;margin-bottom:14px}
+.foot{background:var(--ink);color:var(--bg)}
+.foot a{color:var(--sky)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.epics>li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="in">
+<h1>Replay's PRD is final: six epics, starting with install</h1>
+<p class="lede">Replay records why every change was made in a BMAD project and replays the journey from idea to code in a browser, without AI. Planning is two steps in. Next, the architect picks the open-source recorder and proposes the stamp format.</p>
+<span class="do">Your next step: open a fresh chat with Winston, the architect</span>
+<ol class="road" aria-label="Where Replay is in the BMad method">
+<li class="done"><b>Brief</b><span>Why build it</span><small>Done, 20 Dec</small></li>
+<li class="done"><b>PRD</b><span>John, PM</span><small>Done, 21 Dec</small></li>
+<li class="next"><b>Architecture</b><span>Winston, architect</span><small>Next: recorder, stamp</small></li>
+<li><b>Dashboard UX</b><span>Sally, UX designer</span><small>Before E04</small></li>
+<li><b>Tickets</b><span>Sofia, product owner</span><small>Initiative and epics</small></li>
+<li><b>Epic inception</b><span>John, Winston, Sofia</span><small>E01 first, then each epic</small></li>
+<li><b>Build</b><span>Amelia, developer</span><small>Story by story, then retro</small></li>
+</ol>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#what">What Replay is</a><a href="#changed">What changed</a><a href="#how">How it works</a><a href="#grade">How v1 is graded</a><a href="#rules">Rules</a><a href="#epics">Epics</a><a href="#nouns">Shared nouns</a><a href="#open">Open decisions</a><a href="#scope">Scope</a><a href="#order">Who does what</a>
+</nav>
+
+<section class="band" id="what"><div class="in grid2">
+<div>
+<h2>Replay shows what happened, not what a README claims</h2>
+<p>Finished code hides the thinking behind it. A reader cannot tell which thought led to which code, where the code drifted from the plan, or whether the developer asked for something or the AI chose it.</p>
+<p>Replay is a new, installable, deterministic tool for BMAD projects built with Claude Code. It records a person's explanation of every change, never blocks a commit, flags every commit that has no stamp, and opens a browser view that traces code back to decisions. It uses no AI model.</p>
+<p>The end goal: anyone who uses Replay can tell what a project is, how it was built and why it was built, from a visual journey instead of long READMEs and manuals. The author also builds Replay to learn how BMAD works.</p>
+</div>
+<div class="grid3" style="align-content:start">
+<div class="card"><h3>Developers who build with AI agents</h3><p>Install Replay, record as they work, and want others to understand their project.</p></div>
+<div class="card"><h3>Technical viewers</h3><p>Read code but may not know BMAD or the project. They explore a recorded project alone. Version one is about them; the viewer can be the developer.</p></div>
+<div class="card"><h3>A human-judged eval</h3><p>From cited chats, log and commits, the viewer judges whether the developer is reliable and whether the work was all AI or shaped by the developer. This separates developers from vibe coders.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="changed" style="background:var(--card)"><div class="in grid2">
+<div>
+<h2>Three promises changed from the brief</h2>
+<p class="meta">The brief itself is unchanged; the PRD replaces these.</p>
+<div class="chg"><b>Flag, never block.</b> The brief blocked commits with an unexplained change. Replay now never blocks a commit; a commit without a description stays unstamped and is flagged.</div>
+<div class="chg"><b>Start with a baseline.</b> Recording starts once the codebase has a settled structure, not during the first vague commits. A baseline commit records what has been built so far.</div>
+<div class="chg"><b>Tagged ranges, not written explanations.</b> Code ranges are tagged with their change and commit message. Each range moves and grows as code changes, so every line leads to a change.</div>
+</div>
+<div>
+<h2>Decided in this session</h2>
+<ul class="tight">
+<li>A <b>change</b> is one overall change in the developer's words, for example: "The LLM inference endpoint was open to DoS attacks. Added a rate limiter."</li>
+<li>One commit can hold several changes; one change can span several commits. Ranges come from <code>git blame</code>.</li>
+<li>Stamp = a line in the commit message plus a log entry in <code>.replay/</code> with the commit id.</li>
+<li>If a message no longer matches its log entry, Replay flags <span class="flag">history changed after stamping</span>. Not a project-wide rule: Replay is not an integrity tester.</li>
+<li>An unstamped commit can be explained later. It shows as <span class="flag">explained afterwards</span>, never as stamped.</li>
+<li>The viewer clones the project, installs Replay, runs it in the terminal, and opens a local dashboard. The viewer judges each category from the related prompt.</li>
+<li>Reuse an existing open-source recorder; the architect picks which one and proposes the stamp format.</li>
+<li>The AI judge is a team-only check, never part of Replay.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="how"><div class="in">
+<h2>One tool, used two ways</h2>
+<div class="flow" aria-label="How records move"><span>Claude Code chats</span><i>approved excerpts →</i><span>Replay</span><i>← planned items</i><span>BMAD tickets</span><i>·</i><span>Git</span><i>⇄ commits, stamps, blame</i><span>Replay</span><i>→</i><span>Local dashboard</span><i>→ export</i><span>External AI judge</span></div>
+<div class="grid2">
+<div><h3>The developer records</h3>
+<ol class="steps">
+<li>Gets Replay from its GitHub repository and installs it in the project.</li>
+<li>Replay checks the three requirements: git history, decision log, agent chats. Recording does not start if one is missing.</li>
+<li>Approves chat storage, after a one-time warning to check whether the chats will be deleted soon.</li>
+<li>Turns recording on once the codebase has a settled structure. A baseline commit records what has been built so far.</li>
+<li>At each later commit, Replay shows the related prompt. The developer describes each change: category, one sentence, and a planned item or "No planned item".</li>
+<li>Replay stamps each described commit and flags the rest. A last commit enters the final change, log and chats.</li>
+</ol></div>
+<div><h3>The viewer replays</h3>
+<ol class="steps">
+<li>Clones the recorded project and installs Replay.</li>
+<li>Runs Replay in the terminal. Replay reads the code, history and decision log.</li>
+<li>Opens a dashboard in the browser.</li>
+<li>Traces a line of code to its change, decision and related prompt, and judges the category from the prompt.</li>
+<li>Sees where the project drifted from the plan, as a graph.</li>
+<li>Follows the story overview: a timeline of the whole journey from idea to code.</li>
+</ol></div>
+</div>
+<h3 style="margin-top:28px">Every decision falls into one of four categories</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Category</th><th>Meaning</th></tr></thead><tbody>
+<tr><td class="b">Developer asked</td><td>The developer explicitly requested it</td></tr>
+<tr><td class="b">AI suggested, developer approved</td><td>The AI proposed it and the developer accepted it as offered</td></tr>
+<tr><td class="b">AI suggested, developer reshaped</td><td>The AI proposed it and the developer changed or combined it</td></tr>
+<tr><td class="b">AI chose</td><td>The AI decided without anyone asking, and the developer explained it</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="grade" style="background:var(--card)"><div class="in">
+<h2>Version one is graded on your own next projects</h2>
+<p><b>Objective:</b> the code explains itself through its journey. A reader understands what happened and how, without long READMEs, which can deceive. Judge: the developer, on their own projects built after Replay v1 is ready.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Passable</th><th>Good</th><th>Excellent</th><th>How and when</th></tr></thead><tbody>
+<tr><td><b>OKR-1 Trace coverage</b><br><span class="meta">Share of final code lines that lead to a change, its decision and prompt; code before recording excluded</span></td><td><span class="pill p">90%</span></td><td><span class="pill g">99%</span></td><td><span class="pill e">100%</span></td><td>Replay counts it at each replay build. E02, E03, E04</td></tr>
+<tr><td><b>OKR-2 Clone to story</b><br><span class="meta">Time from <code>git clone</code> to an open dashboard</span></td><td><span class="pill p">10 min</span></td><td><span class="pill g">3 min</span></td><td><span class="pill e">1 min</span></td><td>Timed by the judge per project. E01, E03</td></tr>
+<tr><td><b>OKR-3 Recorded end to end</b><br><span class="meta">Projects that replay from the first to the last commit</span></td><td><span class="pill p">1</span></td><td><span class="pill g">3</span></td><td><span class="pill e">5</span></td><td>Counted after each project ends. All epics</td></tr>
+<tr><td><b>OKR-4 Cold reader</b><br><span class="meta">Someone new to the project explores alone, then says what, how and why</span></td><td><span class="pill p">1 of 3 right</span><br><span class="meta">failed answers recorded</span></td><td><span class="pill g">2 of 3</span></td><td><span class="pill e">3 of 3</span></td><td>Once per project, after the last commit. E04, E05, E06</td></tr>
+<tr><td><b>OKR-5 Evidence relevance</b><br><span class="meta">Do the changes, decisions and prompts explain the traced code without a README?</span></td><td colspan="3"><span class="pill e">Yes</span> passes. A no and its reason go in a <code>checkreplay</code> file that drives later changes</td><td>Your own AI agent reads the trace export; you decide. E02, E04</td></tr>
+</tbody></table></div>
+<p style="margin-top:16px"><b>Counter-metric:</b> median time to describe the changes at one commit, Passable 2 min, Good 1 min, Excellent 20 s. High coverage that makes each commit slow will stop being used.</p>
+</div></section>
+
+<section class="band" id="rules"><div class="in">
+<h2>Five rules every epic keeps</h2>
+<ul class="rules grid3">
+<li><b>INV-1 Deterministic</b>Replay shall give the same result from the same inputs.</li>
+<li><b>INV-2 No AI model</b>Replay shall use no AI model to record, judge or explain.</li>
+<li><b>INV-3 Stamp stays honest</b>If a commit was not stamped when made, Replay shall show it as unstamped, even after a later explanation.</li>
+<li><b>INV-4 Approved content only</b>Replay shall show a viewer no chat content or personal information the developer did not approve.</li>
+<li><b>INV-5 Records travel with the clone</b>Replay shall keep the decision log and stamps in the repository, so a plain <code>git clone</code> carries them.</li>
+</ul>
+</div></section>
+
+<section class="band" id="epics" style="background:var(--card)"><div class="in">
+<h2>Six epics, in order; E01 goes first</h2>
+<p>Nothing can be recorded until the requirements check and chat consent exist. The epic you are least sure of is E02, for how code diffs and moving ranges are recorded.</p>
+<ul class="epics">
+<li class="first" style="background:var(--bg)"><span class="id">E01</span><div><h3>Install and requirements check</h3><p>Install from the GitHub repository, the manual, the three-requirement check, and chat-storage approval with the one-time expiry warning.</p><p><b>Done when</b> a developer installs Replay in a BMAD project and learns, in one run, whether recording can start.</p><p class="meta">CAP-1, consent part of CAP-2 · moves OKR-2, OKR-3 · needs nothing</p></div></li>
+<li style="background:var(--bg)"><span class="id">E02</span><div><h3>Commit recording and stamps</h3><p>At each commit: the related prompt, the description of each change, a stamp on described commits, a flag on unstamped ones. Never blocks a commit.</p><p><b>Done when</b> every commit after recording starts is stamped, flagged unstamped, or explained afterwards.</p><p class="meta">CAP-3, excerpt part of CAP-2 · moves OKR-1, OKR-3, OKR-5 · needs E01</p>
+<details><summary>Saved for this epic</summary><ul>
+<li>Stamp: a commit-message line plus a decision log entry in <code>.replay/</code>. A commit message can be changed later.</li>
+<li>A mismatch is flagged "history changed after stamping" instead of trusted.</li>
+<li>A later log entry explains an unstamped commit and shows as "explained afterwards".</li>
+<li>A change has a dynamic range from <code>git blame</code> that each commit updates.</li>
+<li>Recording starts after a good codebase is set up, with a baseline commit of the developer's intent.</li>
+<li>A last commit enters the final change, log and chats.</li>
+</ul></details></div></li>
+<li style="background:var(--bg)"><span class="id">E03</span><div><h3>Replay build</h3><p>On a cloned project, one terminal command reads code, git history, the decision log and approved excerpts into one replay, and opens the local dashboard.</p><p><b>Done when</b> a viewer goes from <code>git clone</code> to an open dashboard within the OKR-2 bands.</p><p class="meta">CAP-4 · moves OKR-1, OKR-2 · needs the log format from E02</p></div></li>
+<li style="background:var(--bg)"><span class="id">E04</span><div><h3>Trace</h3><p>Any line of code to its change, decision, category and related prompt, so the viewer judges the category from the evidence.</p><p><b>Done when</b> the viewer reaches a decision and prompt from any recorded line.</p><p class="meta">CAP-5 · moves OKR-1, OKR-4, OKR-5 · needs E03</p>
+<details><summary>Saved for this epic</summary><ul><li>Code ranges are tagged with their change and commit message; this replaces generated explanations.</li></ul></details></div></li>
+<li style="background:var(--bg)"><span class="id">E05</span><div><h3>Detective</h3><p>A divergence graph of drift from the plan: changes marked "No planned item", planned items with no code, and planned items edited after their code.</p><p><b>Done when</b> the viewer sees each of the three drift kinds on a recorded project.</p><p class="meta">CAP-6 · moves OKR-4 · needs E03</p></div></li>
+<li style="background:var(--bg)"><span class="id">E06</span><div><h3>Story overview</h3><p>A visual timeline of the whole journey from idea to code, with the share of decisions in each category, so a reader skips long READMEs.</p><p><b>Done when</b> a cold reader can tell what, how and why from the overview and its links into Trace.</p><p class="meta">CAP-7 · moves OKR-4 · needs E03, links into E04</p></div></li>
+</ul>
+</div></section>
+
+<section class="band" id="nouns"><div class="in">
+<h2>Eleven nouns every epic uses the same way</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Noun</th><th>What it is</th><th>States</th><th>Held in</th></tr></thead><tbody>
+<tr><td class="b">Project</td><td>A BMAD project built with Claude Code</td><td>Not recorded, recording, closed</td><td>Its git repository</td></tr>
+<tr><td class="b">Change</td><td>One overall change to the application, in the developer's words</td><td>Described, updated by a later commit</td><td>Decision log</td></tr>
+<tr><td class="b">Decision</td><td>Who made a change: category, sentence, planned item or "No planned item"</td><td>Recorded</td><td>Decision log</td></tr>
+<tr><td class="b">Range</td><td>The code a change covers; it moves and grows as code changes</td><td>Current, superseded</td><td>Decision log, from <code>git blame</code></td></tr>
+<tr><td class="b">Commit</td><td>A git commit that holds one or more changes</td><td>Stamped, unstamped, explained afterwards, history changed after stamping</td><td>Git history</td></tr>
+<tr><td class="b">Stamp</td><td>Commit-message line plus log entry with the commit id</td><td>Matched, mismatched</td><td>Commit message and log</td></tr>
+<tr><td class="b">Decision log</td><td>All changes, decisions, ranges, stamps and approved excerpts</td><td>Grows with each commit</td><td><code>.replay/</code> in the repository</td></tr>
+<tr><td class="b">Chat excerpt</td><td>Part of an agent chat the developer approved</td><td>Proposed, approved, refused</td><td>Decision log; full chats stay local</td></tr>
+<tr><td class="b">Planned item</td><td>A BMAD ticket a change links to</td><td>Has code, has no code, edited after its code</td><td>The project's BMAD tickets</td></tr>
+<tr><td class="b">Flag</td><td>A drift or gap the viewer should see</td><td>Shown</td><td>Built at replay time</td></tr>
+<tr><td class="b">Replay</td><td>The processed story a viewer explores</td><td>Built, opened</td><td>The viewer's machine</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="open" style="background:var(--card)"><div class="in grid2">
+<div>
+<h2>Five decisions are still open</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Decision</th><th>Owner</th><th>Needed by</th></tr></thead><tbody>
+<tr><td><b>OQ-1 Recorder choice.</b> Reuse an open-source recorder is decided; which one is not.</td><td>Architect</td><td>Before E02</td></tr>
+<tr><td><b>OQ-2 Stamp format.</b> The architect proposes the exact message line and log entry.</td><td>Architect</td><td>Before E02</td></tr>
+<tr><td><b>OQ-3 Relevance judge.</b> Which AI agent grades OKR-5, and its prompt.</td><td>Developer</td><td>Before the first grading</td></tr>
+<tr><td><b>OQ-4 Diff recording and range updates.</b> How diffs are recorded and how ranges follow moved, split or deleted code.</td><td>E02 owner</td><td>Before E02</td></tr>
+<tr><td><b>OQ-5 <code>checkreplay</code> file.</b> Where it lives and what each entry holds.</td><td>Developer</td><td>Before the first grading</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h2>Four risks to the whole</h2>
+<ul class="tight">
+<li><b>Claude Code deletes old chats.</b> A one-time warning before saving starts (E01).</li>
+<li><b>Claude Code changes its chat format.</b> Chats are read through one seam; the chosen open-source recorder should absorb this.</li>
+<li><b>Describing changes is slow, so the developer stops.</b> Watched by the time-per-commit counter-metric.</li>
+<li><b>Without blocking, many commits stay unstamped.</b> They are flagged and can be explained afterwards.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="scope"><div class="in grid3">
+<div><h3>In version one</h3><ul class="tight">
+<li>Installation, a requirements check and a manual</li>
+<li>Decision logging at commit, and flags on unstamped commits</li>
+<li>A stamp on each described commit</li>
+<li>Approval before chats are stored and before any excerpt enters the log</li>
+<li>A local dashboard with Trace, Detective and the story overview</li>
+<li>BMAD projects, whose tickets supply planned items</li>
+<li>Claude Code chats</li>
+<li>A baseline of the developer's intent; earlier code marked "before recording started"</li>
+</ul></div>
+<div><h3>Later, or not in v1</h3><ul class="tight">
+<li>Later: chats from other AI coding agents</li>
+<li>Later: projects that do not use BMAD</li>
+<li>Not in v1: a hosted website or user accounts</li>
+<li>Not in v1: replay of a project missing any of the three requirements</li>
+</ul></div>
+<div><h3>Never</h3><ul class="tight">
+<li>An integrity tester. Replay reports what happened; it does not certify history.</li>
+<li>A system other systems rely on, or that fixes code. Replay is a report of the journey.</li>
+</ul></div>
+</div></section>
+
+<section class="band foot" id="order"><div class="in grid2">
+<div>
+<h2>Who does what, in order</h2>
+<ol class="steps">
+<li><b>Winston, architect:</b> pick the open-source recorder, propose the stamp format, and write the architecture spine.</li>
+<li><b>Sally, UX designer:</b> design the dashboard before Trace (E04). Optional before then, because E01 to E03 run in the terminal.</li>
+<li><b>Sofia, product owner:</b> turn this PRD into an initiative ticket with six thin epics.</li>
+<li><b>Epic inception for E01:</b> John writes its epic PRD, Winston its tech design if needed, and Sofia its stories.</li>
+<li><b>Amelia, developer:</b> builds story by story, with code review. A retrospective closes each epic.</li>
+<li>Repeat inception for each next epic, just in time. E02 settles diffs and ranges first.</li>
+</ol>
+</div>
+<div>
+<h2>Files</h2>
+<p>Canonical record: <code>_bmad-output/prd-replay/prd-replay.md</code><br>Source: <code>_bmad-output/brief-bmad-replay/brief-bmad-replay.md</code></p>
+<p class="meta" style="color:inherit;opacity:.8">PRD status: final, 21 Dec 2026. Start each agent in a fresh chat.</p>
+</div>
+</div></section>
+
+</body>
+</html>
